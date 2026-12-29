@@ -64,6 +64,6 @@ abacus restore "$HOME/Dropbox/Abacus/2026-12-29.sqlite"
 
 ## Verification
 
-Follow the [testing guide](../tests/README.md). Today, `make test` checks the six synthetic [JSON examples](../tests/examples.json) with jq. The withholding cases supply projected tax, so they cannot validate tax rules or penalties.
+Follow the [testing guide](../../tests/README.md). Today, `make test` checks the six synthetic [JSON examples](../../tests/examples.json) with jq. The withholding cases supply projected tax, so they cannot validate tax rules or penalties.
 
-When the first app code lands, keep `check-examples` and add `swift test` to `make test`. Configure [GitHub Actions](../.github/workflows/tests.yml) to run the same command on macOS for the native targets. Exercise the production calculations against the JSON expectations and verify that a one-cent error fails the tests. Use synthetic CSV files and temporary databases to test imports, migrations, backup round trips and failed restores.
+When the first app code lands, keep `check-examples` and add `swift test` to `make test`. Configure [GitHub Actions](../../.github/workflows/tests.yml) to run the same command on macOS for the native targets. Exercise the production calculations against the JSON expectations and verify that a one-cent error fails the tests. Use synthetic CSV files and temporary databases to test imports, migrations, backup round trips and failed restores.

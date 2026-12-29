@@ -12,10 +12,16 @@ The repository contains the project intent, design decisions and reference tests
 
 Abacus will keep the live database and calculations on the Mac. It will use manual entries, CSV imports and bundled tax rules. Users can save unencrypted backups to a local folder that Dropbox syncs separately.
 
-## Design decisions
+## Documentation
 
-- [Tech stack](docs/tech-stack.md) — Native macOS app, calculations, storage, backups and testing.
-- [Design system](docs/design-system.md) — Pacific colors, dashboard layout, charts and keyboard-friendly data entry.
+[`docs/intent/`](docs/intent/) describes what Abacus should do and why. Give each new brief the next number and a short description, such as `002-short-description.md`.
+
+- [001 — Net worth, FIRE, and tax planning](docs/intent/001-net-worth-fire-and-tax-planning.md) — The problem, intended workflows and first-version constraints.
+
+[`docs/decisions/`](docs/decisions/) records technical and design choices, their rationale and tradeoffs. Name each document after its topic.
+
+- [Tech stack](docs/decisions/tech-stack.md) — Native macOS app, calculations, storage, backups and testing.
+- [Design system](docs/decisions/design-system.md) — Pacific colors, dashboard layout, charts and keyboard-friendly data entry.
 
 ## Automated tests
 
@@ -24,12 +30,6 @@ Run `make test` from the repository root with Make and [jq](https://jqlang.org/)
 **Current coverage** is the arithmetic in six [synthetic examples](tests/examples.json) for net worth, FIRE and withholding. The checks catch inconsistencies in those examples. App regression coverage starts when the app runs against them. The withholding examples take projected tax as an input, so they do not verify tax rules or penalties.
 
 See the [testing guide](tests/README.md) for how to connect the first app tests and add regression cases.
-
-## Project intent
-
-Each document in [`intent/`](intent/) describes a problem, the desired outcome, and its constraints. New documents follow the pattern `NNN-short-description.md`.
-
-- [001 — Net worth, FIRE, and tax planning](intent/001-net-worth-fire-and-tax-planning.md)
 
 ## License
 
