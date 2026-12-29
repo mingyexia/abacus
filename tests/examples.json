@@ -1,0 +1,104 @@
+[
+  {
+    "id": "latest-balance-per-account-on-or-before-date",
+    "calculation": "net_worth",
+    "input": {
+      "as_of": "2026-05-31",
+      "balances": [
+        {"account": "checking", "date": "2026-05-31", "cents": 125050},
+        {"account": "savings-1", "date": "2026-06-01", "cents": 999999},
+        {"account": "checking", "date": "2026-01-01", "cents": 80000},
+        {"account": "savings-1", "date": "2026-02-01", "cents": 300075},
+        {"account": "savings-2", "date": "2025-12-01", "cents": 50000}
+      ]
+    },
+    "expected": {"net_worth_cents": 475125}
+  },
+  {
+    "id": "zero-replaces-previous-balance",
+    "calculation": "net_worth",
+    "input": {
+      "as_of": "2026-01-01",
+      "balances": [
+        {"account": "checking", "date": "2025-12-31", "cents": 10000},
+        {"account": "checking", "date": "2026-01-01", "cents": 0},
+        {"account": "brokerage", "date": "2026-01-02", "cents": 50000}
+      ]
+    },
+    "expected": {"net_worth_cents": 0}
+  },
+  {
+    "id": "skip-missing-month-count-zero-and-exclude-current-month",
+    "calculation": "fire",
+    "input": {
+      "as_of": "2026-03-15",
+      "net_worth_cents": 1500050,
+      "spending_cents": {
+        "2025-01": 90000,
+        "2025-02": 20004,
+        "2025-03": 10000,
+        "2025-04": 10000,
+        "2025-05": 10000,
+        "2025-07": 10000,
+        "2025-08": 10000,
+        "2025-09": 10000,
+        "2025-10": 10000,
+        "2025-11": 10000,
+        "2025-12": 10000,
+        "2026-01": 10000,
+        "2026-02": 0,
+        "2026-03": 80000
+      }
+    },
+    "expected": {"target_cents": 3000100, "progress_percent": 50}
+  },
+  {
+    "id": "fire-progress-can-exceed-100-percent",
+    "calculation": "fire",
+    "input": {
+      "as_of": "2026-01-01",
+      "net_worth_cents": 37500000,
+      "spending_cents": {
+        "2025-01": 100000,
+        "2025-02": 100000,
+        "2025-03": 100000,
+        "2025-04": 100000,
+        "2025-05": 100000,
+        "2025-06": 100000,
+        "2025-07": 100000,
+        "2025-08": 100000,
+        "2025-09": 100000,
+        "2025-10": 100000,
+        "2025-11": 100000,
+        "2025-12": 100000
+      }
+    },
+    "expected": {"target_cents": 30000000, "progress_percent": 125}
+  },
+  {
+    "id": "withholding-includes-remaining-paychecks-and-vests",
+    "calculation": "withholding",
+    "input": {
+      "projected_tax_cents": 500000,
+      "withheld_ytd_cents": 300000,
+      "paychecks_left": 3,
+      "per_paycheck_cents": 25000,
+      "vests_left": 2,
+      "per_vest_cents": 50000
+    },
+    "expected": {"withheld_cents": 475000, "due_cents": 25000, "refund_cents": 0}
+  },
+  {
+    "id": "year-end-overwithholding-is-a-refund",
+    "calculation": "withholding",
+    "input": {
+      "projected_tax_cents": 199999,
+      "withheld_ytd_cents": 200000,
+      "paychecks_left": 0,
+      "per_paycheck_cents": 25000,
+      "vests_left": 0,
+      "per_vest_cents": 50000
+    },
+    "expected": {"withheld_cents": 200000, "due_cents": 0, "refund_cents": 1}
+  }
+]

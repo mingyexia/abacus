@@ -12,6 +12,14 @@ The repository currently contains the project intent. There’s no app to run ye
 
 Financial data and calculations will stay on the computer. Abacus will use manual entries, spreadsheet imports, and bundled tax rules without connecting to financial institutions or cloud services.
 
+## Automated tests
+
+Run `make test` from the repository root with Make and [jq](https://jqlang.org/) installed. The checks run offline. [GitHub Actions](.github/workflows/tests.yml) runs the same command on pushes and pull requests.
+
+**Current coverage** is the arithmetic in six [synthetic examples](tests/examples.json) for net worth, FIRE and withholding. The checks catch inconsistencies in those examples. App regression coverage starts when the app runs against them. The withholding examples take projected tax as an input, so they do not verify tax rules or penalties.
+
+See the [testing guide](tests/README.md) for how to connect the first app tests and add regression cases.
+
 ## Project intent
 
 Each document in [`intent/`](intent/) describes a problem, the desired outcome, and its constraints. New documents follow the pattern `NNN-short-description.md`.
