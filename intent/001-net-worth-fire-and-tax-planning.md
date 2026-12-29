@@ -43,7 +43,8 @@ I’m the only user. Abacus will bring the work I currently do in spreadsheets t
 
 ## Constraints
 
-- The app must work entirely offline. Keep financial data and calculations on my computer. No account connections, cloud services, or runtime tax rule downloads.
+- The app must work entirely offline. Keep the live database and calculations on my Mac. Abacus must never connect to financial institutions or cloud services or download tax rules at runtime.
+- Let me back up and restore unencrypted database snapshots through app menus and Terminal commands. I can choose a local Dropbox folder for backups and let Dropbox sync those copies separately.
 - Bundle the 2026 tax rules with the app. I’ll request codebase updates when rules change so I don’t have to maintain brackets or formulas myself.
 - Count only withholding toward tax payments in the first version. Exclude separate estimated tax payments from balance projections and penalty risk assessments.
 - The first version tracks account totals and monthly spending totals. Individual holdings, transaction tracking, and other financial planning tools are outside its scope.
