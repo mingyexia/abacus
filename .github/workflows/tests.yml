@@ -8,10 +8,15 @@ permissions:
 jobs:
   test:
     name: Abacus tests
-    runs-on: ubuntu-24.04
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Check calculation examples
+      - name: Verify build tools
+        run: |
+          xcodebuild -version
+          swift --version
+          jq --version
+      - name: Test and build both apps
         run: make test

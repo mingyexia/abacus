@@ -2,11 +2,17 @@
 
 Run `make test` from the repository root. The [example checker](check-examples.jq) recalculates each result from the inputs and fails on a mismatch. It uses only synthetic data from [examples.json](examples.json).
 
-## Connect the app when you choose a stack
+## Current coverage
 
-1. Add a test in the app's own framework that reads the JSON examples for each implemented calculation. Pass each `input` to the production calculation and compare its output with the stored `expected` fields. Report the case `id` on failure. Fail if the test finds no matching cases.
-2. Add the framework's test command to the `test` target in the [Makefile](../Makefile) and update the coverage message. Keep `check-examples` as a prerequisite. Add any runtime setup to the [workflow](../.github/workflows/tests.yml) before `make test`.
-3. Confirm that changing a production result by one cent makes the test fail, then restore the calculation. The app tests should read the expected values directly, without calling the jq checker.
+Swift Testing loads both net-worth fixtures directly and checks integer-cent calculations, dates, locale input, account identities and range boundaries. Editor tests cover blank new dates, explicit exclusions, validation order and changes that leave totals equal. Temporary SQLite databases cover migrations, rollback, failed reads, locked writes, duplicate and stale saves, backdating, replacement, restart and Dev/stable isolation. Run `swift test --filter productionExamples` to isolate the fixture adapter.
+
+`make test` also builds Debug and Release under `build/Check/`, verifies signatures, sandbox entitlements and bundle identifiers, and never launches either app. The first build may download packages. Keep `check-examples` independent of Swift. When adding calculations, load matching JSON cases directly, require at least one match and report IDs and expected and actual values. Verify that a one-cent production error fails the suite and restore the calculation.
+
+## Manual checks
+
+Follow the [acceptance matrix](../docs/specs/001-full-account-snapshots-and-current-net-worth.md#7-delivery-and-verification) using synthetic data. Record macOS version, build, steps and outcomes. Start with `make dev`. For a clean profile or stable upgrade test use a disposable macOS account. Never use a personal database for destructive testing.
+
+Check disconnected cold launch, save and restart, backdated entries, correction review, cancellation, quitting while editing and recovery from interruption. Inspect permissions and network activity during a connected run as well. Check entry using the on-screen controls. Try long labels, signed amounts, both appearances, Increase Contrast and resizing. Verify Dev and an installed stable build side by side. These interactive checks are outside the automated suite.
 
 ## Adding cases
 
