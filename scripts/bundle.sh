@@ -5,12 +5,18 @@ config=$1
 dest=$2
 name=Abacus
 identity=com.mingyexia.abacus
-if [[ "$config" == debug ]]; then
+flags=(--configuration "$config")
+if [[ "$config" == ui ]]; then
+    name="Abacus UI Tests"
+    identity+=.uitests
+    config=debug
+    flags=(--configuration "$config" --scratch-path .build/ui -Xswiftc -DABACUS_UI_TEST)
+elif [[ "$config" == debug ]]; then
     name="Abacus Dev"
     identity+=.dev
 fi
-swift build --configuration "$config" --product AbacusApp
-bin=$(swift build --configuration "$config" --show-bin-path)
+swift build "${flags[@]}" --product AbacusApp
+bin=$(swift build "${flags[@]}" --show-bin-path)
 mkdir -p "$dest"
 stage=$(mktemp -d "$dest/.package.XXXXXX")
 app="$stage/$name.app"

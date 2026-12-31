@@ -7,6 +7,12 @@ private let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") a
 // A regular quit (including make dev) must go through the same draft guard as Cancel.
 @MainActor
 final class Lifecycle: NSObject, NSApplicationDelegate {
+    #if ABACUS_UI_TEST
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Task { await NativeChecks.run() }
+    }
+    #endif
+
     var dirty = false
     var saving = false
 
@@ -155,10 +161,14 @@ struct Dashboard: View {
         let token = generation
         state = .loading
         do {
+            #if ABACUS_UI_TEST
+            let store = try await Store.open(NativeChecks.database)
+            #else
             guard let edition = Edition(rawValue: Bundle.main.bundleIdentifier ?? "") else {
                 throw StoreFailure.incompatible
             }
             let store = try await Store.open(edition.location(in: .applicationSupportDirectory))
+            #endif
             let latest = try await store.latest()
             guard token == generation else { return }
             state = .ready(store, latest)

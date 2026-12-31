@@ -21,3 +21,15 @@ dev:
 
 release:
 	bash scripts/bundle.sh release build/Release
+
+.PHONY: test-ui test-visual verify
+
+test-ui test-visual:
+	bash scripts/bundle.sh ui build/Check/UI
+	python3 -u tests/native.py $@
+
+verify:
+	@$(MAKE) test || { echo "FAILED make test. Skipped UI and visual checks."; exit 1; }
+	@$(MAKE) test-ui || { echo "FAILED native interactions. Skipped visual checks."; exit 1; }
+	@$(MAKE) test-visual || { echo "FAILED visual capture."; exit 1; }
+	@echo "Automated verification passed. Inspect screenshots and diagnostics before handoff."

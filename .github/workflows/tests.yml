@@ -9,6 +9,7 @@ jobs:
   test:
     name: Abacus tests
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
         with:
@@ -18,5 +19,14 @@ jobs:
           xcodebuild -version
           swift --version
           jq --version
-      - name: Test and build both apps
-        run: make test
+          python3 --version
+      - name: Verify calculations, signed builds and native workflows
+        run: make verify
+      - name: Upload synthetic captures and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: abacus-verification
+          path: build/Verification/
+          if-no-files-found: error
+          retention-days: 7

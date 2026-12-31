@@ -49,7 +49,9 @@ History charts, individual updates, CSV imports, spending, FIRE progress, tax pl
 
 ## Automated tests
 
-Run `make test` with the build tools above and [jq](https://jqlang.org/). The same command runs on [macOS CI](.github/workflows/tests.yml). It checks six synthetic JSON examples, exercises both net-worth examples against production Swift, runs validation and temporary SQLite tests, and builds and verifies both signed bundles without launching them.
+Run `make test` with the build tools above and [jq](https://jqlang.org/). It checks six synthetic JSON examples, exercises both net-worth examples against production Swift, runs validation and temporary SQLite tests, and builds and verifies both signed bundles without launching them.
+
+Before handoff, run `make verify` in a logged-in Mac desktop session. [macOS CI](.github/workflows/tests.yml) runs the same command. It adds native interactions, a quit and relaunch, and 20 screenshots from an isolated, synthetic test build. Open the printed report and inspect the screenshots and diagnostic logs.
 
 FIRE and withholding currently have reference checks only. See the [testing guide](tests/README.md) for coverage and manual verification.
 
