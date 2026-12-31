@@ -17,7 +17,9 @@ The test app activates its own windows. Leave them alone while the checks run. E
 
 [The runner](native.py) launches the signed **Abacus UI Tests** bundle built from the app sources with `ABACUS_UI_TEST`. This build only accepts a UUID for its temporary store under the `com.mingyexia.abacus.uitests` sandbox. Dev and stable store selection is compiled out. The second process reuses the UUID and removes the temporary store after verification. Failed runs may leave synthetic files in the test container’s temporary directory.
 
-[The workflow](../Sources/AbacusApp/NativeChecks.swift) adds and removes rows, opens the native calendar, clicks two days in the preceding month with `3000.` still in the field, then finishes the amount and moves focus away. It checks the draft and database before saving, rejects fractional cents and corrects the entry. Everyday and Reserve total $4,251.25. Returning from replacement review and changing Everyday to $975.26 gives $3,976.01. Saving $100.00 on February 29, 2020 last must leave today’s snapshot current.
+[The workflow](../Sources/AbacusApp/NativeChecks.swift) adds and removes rows, opens the native calendar, clicks two days in the preceding month with `3000.` still in the field, then finishes the amount and moves focus away. It checks the draft and database before saving, rejects fractional cents and corrects the entry. Everyday and Reserve total $4,251.25. Returning from replacement review and changing Everyday to $975.26 gives $3,976.01.
+
+The dashboard starts with an empty history and shows a single point after the first save. The workflow adds a $100.00 snapshot on February 29, 2020 and a negative $25.75 snapshot on March 31, 2021. It verifies the history dates and exact amounts before and after relaunch. Today’s corrected $3,976.01 snapshot remains current. Selecting a history date leaves the database intact.
 
 With a draft open, Quit can be blocked by the modal sheet or cancelled in the discard alert. The draft must remain editable. Check both choices in the Cancel alert, discard, quit normally and confirm the exact date, rows and total after restart.
 
@@ -30,7 +32,7 @@ ABACUS_FAULT=total make verify
 
 ## Review before handoff
 
-Open the printed `build/Verification/test-visual/<run>/index.html`. Inspect first launch, dashboard, editor, validation and replacement review at both widths in light and dark mode. Compare all 20 images with the [design system](../docs/decisions/design-system.md). Check focus, alignment, scrolling, labels, contrast, signs and cents. Capture additional changed states separately. Generating the report leaves visual review pending.
+Open the printed `build/Verification/test-visual/<run>/index.html`. Inspect first launch, the single-point dashboard, history with irregularly spaced points, the editor, validation and replacement review at both widths in light and dark mode. Compare all 24 images with the [design system](../docs/decisions/design-system.md). Check focus, alignment, scrolling, labels, contrast, signs and cents. Capture additional changed states separately. Generating the report leaves visual review pending.
 
 Review the interaction and relaunch logs for **both** runs under `build/Verification/`. Each diagnostics file includes standard error and a time- and PID-filtered unified log query for warnings, runtime issues, errors and faults. Check any test app crashes in Console. Investigate warnings and failures and repeat affected checks after fixes. Record build, OS, report path, inspected states, findings and any skipped checks. Keep reports out of Git.
 

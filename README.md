@@ -1,6 +1,6 @@
 # Abacus
 
-Abacus is a native Mac app for recording account balances and seeing current net worth offline.
+Abacus is a native Mac app for recording account balances and tracking net worth over time offline.
 
 ## Run the current checkout
 
@@ -20,6 +20,10 @@ Use only synthetic data in Dev. Run `make dev` again after editing. It requests 
 
 For an offline check, quit Dev, disconnect networking and run `open "build/Debug/Abacus Dev.app"`. Confirm the same date, accounts and total after relaunch.
 
+## Compare saved snapshots
+
+The dashboard plots saved net worth totals by date. To see an exact amount, click near a point or choose its date from the menu above the chart. A single snapshot appears as one point. Backdated entries appear where they belong in the chart, and corrections update the point for that date.
+
 ## Copy text
 
 Select text in the dashboard, editor or review screen and press ⌘C. For button labels, sidebar items, checkboxes or the current date and account type, right-click and choose **Copy**. Copying uses the macOS clipboard and leaves the snapshot unchanged.
@@ -32,7 +36,7 @@ Both apps use the macOS App Sandbox without network entitlements. Each keeps an 
 
 ## Planned work
 
-History charts, individual updates, CSV imports, spending, FIRE progress, tax planning and backups are future work.
+Individual updates, CSV imports, spending, FIRE progress, tax planning and backups are future work.
 
 ## Documentation
 
@@ -51,7 +55,7 @@ History charts, individual updates, CSV imports, spending, FIRE progress, tax pl
 
 Run `make test` with the build tools above and [jq](https://jqlang.org/). It checks six synthetic JSON examples, exercises both net-worth examples against production Swift, runs validation and temporary SQLite tests, and builds and verifies both signed bundles without launching them.
 
-Before handoff, run `make verify` in a logged-in Mac desktop session. [macOS CI](.github/workflows/tests.yml) runs the same command. It adds native interactions, a quit and relaunch, and 20 screenshots from an isolated, synthetic test build. Open the printed report and inspect the screenshots and diagnostic logs.
+Before handoff, run `make verify` in a logged-in Mac desktop session. [macOS CI](.github/workflows/tests.yml) runs the same command. It adds native interactions, a quit and relaunch, and 24 screenshots from an isolated, synthetic test build. Open the printed report and inspect the screenshots and diagnostic logs.
 
 FIRE and withholding currently have reference checks only. See the [testing guide](tests/README.md) for coverage and manual verification.
 

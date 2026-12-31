@@ -70,7 +70,7 @@ func announce(_ message: String) {
 private enum Page: String, CaseIterable { case dashboard = "Dashboard", accounts = "Accounts" }
 
 private enum LoadState {
-    case loading, ready(Store, Snapshot?), failure(saved: Bool)
+    case loading, ready(Store, DashboardData), failure(saved: Bool)
 }
 
 struct Dashboard: View {
@@ -100,8 +100,8 @@ struct Dashboard: View {
                 } actions: {
                     CopyableButton("Retry") { Task { await load(after: saved ? message : nil) } }
                 }
-            case let .ready(store, snapshot):
-                content(snapshot)
+            case let .ready(store, data):
+                content(data)
                     .sheet(isPresented: $editing, onDismiss: { lifecycle.dirty = false }) {
                         Editor(store: store, lifecycle: lifecycle) { day in
                             editing = false
@@ -118,7 +118,7 @@ struct Dashboard: View {
     }
 
     @ViewBuilder
-    private func content(_ snapshot: Snapshot?) -> some View {
+    private func content(_ data: DashboardData) -> some View {
         VStack(spacing: 0) {
             HStack {
                 Text((page ?? .dashboard).rawValue).font(.title.bold())
@@ -127,13 +127,14 @@ struct Dashboard: View {
             }.padding(16)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    if let snapshot {
-                        if !message.isEmpty { Label(message, systemImage: "checkmark.circle") }
+                    if data.latest != nil, !message.isEmpty {
+                        Label(message, systemImage: "checkmark.circle")
+                    }
+                    if let snapshot = data.latest {
                         if page != .accounts {
                             MetricCard(title: "Net worth", cents: snapshot.worth.cents,
                                        detail: "As of \(snapshot.day.label)")
                         }
-                        BalanceTable(rows: snapshot.worth.rows)
                     } else {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(page == .accounts ? "Accounts" : "Net worth").font(.headline)
@@ -143,6 +144,8 @@ struct Dashboard: View {
                         }
                         .pacificCard(tinted: true)
                     }
+                    if page != .accounts { NetWorthHistory(totals: data.history) }
+                    if let snapshot = data.latest { BalanceTable(rows: snapshot.worth.rows) }
                 }.padding([.horizontal, .bottom], 16)
             }
         }
@@ -169,12 +172,12 @@ struct Dashboard: View {
             }
             let store = try await Store.open(edition.location(in: .applicationSupportDirectory))
             #endif
-            let latest = try await store.latest()
+            let data = try await store.dashboard()
             guard token == generation else { return }
-            state = .ready(store, latest)
-            if let saved, let latest {
+            state = .ready(store, data)
+            if let saved, let latest = data.latest {
                 message = "Saved \(saved)." + (saved == latest.day.label ? "" :
-                    " Your dashboard still shows \(latest.day.label).")
+                    " Your latest snapshot is still \(latest.day.label).")
                 announce(message)
             }
         } catch {

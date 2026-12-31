@@ -22,9 +22,13 @@ extension Day {
         return try! Day(String(format: "%04d-%02d-%02d", c.year!, c.month!, c.day!))
     }
 
-    var date: Date {
+    var date: Date { date(in: .current) }
+
+    func date(in timeZone: TimeZone) -> Date {
         let parts = key.split(separator: "-").compactMap { Int($0) }
-        return Calendar(identifier: .gregorian).date(from:
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar.date(from:
             DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))!
     }
 

@@ -35,6 +35,7 @@ enum NativeChecks {
             let today = Day.local(.now)
             if environment["ABACUS_PHASE"] == "reopen" {
                 try await dashboard(main, today, corrected: true)
+                try await history(main, today)
                 try FileManager.default.removeItem(at: database.deletingLastPathComponent())
                 log("PASS reopen")
                 NSApp.terminate(nil)
@@ -48,7 +49,8 @@ enum NativeChecks {
     }
 
     static func exercise(_ main: NSWindow, _ today: Day) async throws {
-        try await expect(main, "Record your first snapshot")
+        try await expect(main, "Record your first snapshot", "Net worth history",
+                         "Save snapshots on different dates to see how your net worth changes.")
         let empty = try Data(contentsOf: database)
         try await capture(main, "first-launch")
         let sheet = try await editor(main)
@@ -110,11 +112,21 @@ enum NativeChecks {
         try await type("100", in: older, at: 0)
         try await type("0", in: older, at: 1)
         try await press("s", in: older)
-        try await expect(main, "Saved \(past.label). Your dashboard still shows \(today.label).")
+        try await expect(main, "Saved \(past.label). Your latest snapshot is still \(today.label).")
         try await dashboard(main, today, corrected: true)
         guard try await Store(database).editor(past).saved?.worth.cents == 10000 else {
             throw Failure("Expected 10000 cents on \(past.key)")
         }
+        let intervening = try Day("2021-03-31")
+        let middle = try await editor(main)
+        guard let middlePicker = controls(NSDatePicker.self, middle).first else { throw Failure("Missing date picker") }
+        try await select(intervening, with: middlePicker, in: middle)
+        try await type("-25.75", in: middle, at: 0)
+        try await type("0", in: middle, at: 1)
+        try await press("s", in: middle)
+        try await expect(main, "Saved \(intervening.label). Your latest snapshot is still \(today.label).")
+        try await history(main, today)
+        try await capture(main, "history")
         let replaced = try Data(contentsOf: database)
 
         let cancel = try await editor(main)
@@ -172,7 +184,35 @@ enum NativeChecks {
         }
         try await expect(main, "As of \(today.label)", "Everyday", "Checking", "Reserve", "Savings",
                          corrected ? "$975.26" : "$1,250.50", "$3,000.75", corrected ? "$3,976.01" : "$4,251.25")
+        if !corrected { try await expect(main, "Net worth history", today.label, "$4,251.25") }
         log("Verified dashboard and store: \(today.key), \(expected) cents")
+    }
+
+    static func history(_ main: NSWindow, _ today: Day) async throws {
+        let past = try Day("2020-02-29")
+        let middle = try Day("2021-03-31")
+        let dates = [past, middle, today].map(\.label)
+        let selector = try await wait("history dates") {
+            controls(NSPopUpButton.self, main).first { $0.itemTitles == dates }
+        }
+        guard selector.title == today.label else { throw Failure("History must initially show the latest date") }
+        let before = try Data(contentsOf: database)
+        try await choose(past.label, in: main, at: 0)
+        try await expect(main, "$100.00", "As of \(today.label)")
+        guard let amount = controls(NSTextField.self, main).first(where: { $0.stringValue == "$100.00" }) else {
+            throw Failure("Missing selected history amount")
+        }
+        // The amount is aligned with the right edge of the plot. Click
+        // beneath it, inside the plot and near the most recent date.
+        let edge = amount.convert(NSPoint(x: amount.bounds.maxX, y: amount.bounds.midY), to: nil)
+        try await click(main, NSPoint(x: edge.x - 20, y: edge.y - 80))
+        try await wait("latest history date selected by chart click") {
+            selector.title == today.label ? true : nil
+        }
+        try await choose(middle.label, in: main, at: 0)
+        try await expect(main, "-$25.75", "As of \(today.label)")
+        try unchanged(before)
+        log("Verified exact values for three chronological history dates")
     }
 
     static func calendar(_ sheet: NSWindow, _ today: Day, _ empty: Data) async throws {

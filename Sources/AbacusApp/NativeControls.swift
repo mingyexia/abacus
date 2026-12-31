@@ -71,13 +71,13 @@ extension NativeChecks {
         await settle()
     }
 
-    static func choose(_ title: String, in sheet: NSWindow, at index: Int) async throws {
-        let pickers = controls(NSPopUpButton.self, sheet)
+    static func choose(_ title: String, in window: NSWindow, at index: Int) async throws {
+        let pickers = controls(NSPopUpButton.self, window)
         guard pickers.indices.contains(index), let menu = pickers[index].menu,
-              let item = menu.item(withTitle: title) else { throw Failure("Missing type \(title)") }
+              let item = menu.item(withTitle: title) else { throw Failure("Missing option \(title)") }
         menu.performActionForItem(at: menu.index(of: item))
         await settle()
-        guard pickers[index].title == title else { throw Failure("Type did not change to \(title)") }
+        guard pickers[index].title == title else { throw Failure("Selection did not change to \(title)") }
     }
 
     static func type(_ text: String, in sheet: NSWindow, at index: Int, appendingTo prefix: String? = nil) async throws {

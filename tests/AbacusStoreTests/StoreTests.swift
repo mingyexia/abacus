@@ -28,12 +28,16 @@ private final class Fixture {
     let f = Fixture()
     let store = try Store(f.file)
     #expect(try await store.latest() == nil)
+    let empty = try await store.dashboard()
+    #expect(empty.latest == nil)
+    #expect(empty.history.isEmpty)
     let day = try Day("2026-05-31")
     let three = [Decision(f.a, 125050), Decision(f.b, 300075),
                  Decision(try Account(name: "Travel", kind: .savings), 50000)]
     let first = try f.command(day, three)
     try await store.save(first)
     #expect(try await store.latest()?.worth.cents == 475125)
+    #expect(try await store.dashboard().history == [SnapshotTotal(day: day, cents: 475125)])
     let six = try three + [
         Decision(Account(name: "Retirement", kind: .retirement), 10000),
         Decision(Account(name: "Investing", kind: .taxable), 0),
@@ -53,7 +57,11 @@ func chronological(backdated: Bool) async throws {
     let mar = try f.command(f.mar, [Decision(f.a, nil), Decision(f.b, 32500)])
     for command in backdated ? [mar, jan] : [jan, mar] { try await store.save(command) }
     let reopened = try Store(f.file)
-    let latest = try await reopened.latest()
+    let dashboard = try await reopened.dashboard()
+    let latest = dashboard.latest
+    #expect(dashboard.history == [
+        SnapshotTotal(day: f.jan, cents: 30000), SnapshotTotal(day: f.mar, cents: 32500)
+    ])
     #expect(latest?.day == f.mar)
     #expect(latest?.worth.cents == 32500)
     #expect(latest?.worth.rows.map(\.id) == [f.b.id])
@@ -63,7 +71,9 @@ func chronological(backdated: Bool) async throws {
     #expect(january.saved?.worth.cents == 30000)
     #expect(try await reopened.editor(f.mar).lastUpdates[f.a.id] == f.jan)
     try await reopened.save(f.command(f.apr, [Decision(f.a, 0), Decision(f.b, nil)]))
-    #expect(try await Store(f.file).latest()?.worth.cents == 0)
+    let withZero = try await Store(f.file).dashboard()
+    #expect(withZero.latest?.worth.cents == 0)
+    #expect(withZero.history == dashboard.history + [SnapshotTotal(day: f.apr, cents: 0)])
 }
 
 @Test func conflictsAndReplacement() async throws {
@@ -82,7 +92,11 @@ func chronological(backdated: Bool) async throws {
     #expect(try await store.committed(changed))
     #expect(try await !store.committed(first))
     #expect(try await Store(f.file).editor(f.jan).saved?.worth.cents == 31000)
-    #expect(try await Store(f.file).latest()?.worth.cents == 32500)
+    let dashboard = try await Store(f.file).dashboard()
+    #expect(dashboard.latest?.worth.cents == 32500)
+    #expect(dashboard.history == [
+        SnapshotTotal(day: f.jan, cents: 31000), SnapshotTotal(day: f.mar, cents: 32500)
+    ])
 }
 
 @Test(arguments: [true, false])
