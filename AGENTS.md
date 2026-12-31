@@ -48,11 +48,11 @@ Start every issue implementation with a plan, even when the owner simply says â€
 ## Verifying an implementation
 
 1. **Keep regression coverage.** For a bug, first reproduce the failure in a test and keep that test after the fix. Exercise the layer where the failure occurred. For example, a calendar crash calls for opening the native picker and changing the date mid-edit, even when the form logic passes its tests.
-2. **Run the automated checks.** Run `make test` from the repository root after changes. Connect new app tests to that command and GitHub Actions as described in the [testing guide](tests/README.md). Cover changed calculations with independently verified results, boundary cases and applicable [JSON examples](tests/examples.json) run against production code.
+2. **Run the automated checks.** Run `make verify` from the repository root before handoff. Keep noninteractive checks in `make test` and native regressions in `make test-ui`. Run both and `make test-visual` in GitHub Actions as described in the [testing guide](tests/README.md). Cover changed calculations with independently verified results, boundary cases and applicable [JSON examples](tests/examples.json) run against production code.
 3. **Exercise the workflow.** For app changes, follow the relevant spec checks using only synthetic financial data. Use temporary stores or a disposable Mac profile for tests that write data. Try the normal path, interruptions, corrections and cancellation. For persistence changes, quit and reopen the app to verify the saved result.
-4. **Inspect the UI and diagnostics.** For UI changes, capture and inspect screenshots in light and dark appearances at narrow and wide sizes. Compare them with the design system. Check app-specific crash reports and runtime warnings, investigate failures and rerun affected checks after fixes.
+4. **Inspect the UI and diagnostics.** Open the current visual report and inspect every state in light and dark appearances at narrow and wide sizes. Capture any additional changed states. Compare them with the design system. Review both processesâ€™ diagnostic logs and any app-specific crashes or runtime warnings. Investigate failures and rerun affected checks after fixes.
 
-`make test` builds both apps without launching them. Run the interaction and visual checks separately and record what you actually observed. [Issue #17](https://github.com/mingyexia/abacus/issues/17) tracks automation of these checks.
+`make test` builds both apps without launching them. Screenshot generation alone does not complete visual review. Record what you inspected, any warnings, skipped or failed checks and the report path before handoff. A missing GUI session or unavailable runner leaves verification incomplete.
 
 ## Handing off for owner review
 
@@ -64,5 +64,5 @@ Start every issue implementation with a plan, even when the owner simply says â€
 
 1. **Review the diff.** Inspect tracked, staged and untracked files before committing. Stage only intended changes and run `git diff --cached --check`. Keep personal data, databases and sidecars, generated reports, build products and temporary scripts out of Git.
 2. **Publish when authorized.** Commit and push the branch. Link the PR to the issue and include review steps, verification results and remaining gaps. Verify the PR targets the intended branch and contains the reviewed commit.
-3. **Wait for CI.** Check the latest PR commit. Queued, cancelled, skipped or unavailable jobs do not count as passing. Investigate failures, retry transient runner failures and wait for successful checks before merging.
+3. **Wait for CI.** Require a successful **Abacus tests** check on the latest PR commit. Queued, cancelled, skipped or unavailable jobs do not count as passing. Investigate failures, retry transient runner failures and wait for successful checks before merging.
 4. **Merge only when authorized.** Verify the merge on GitHub and confirm that any issue the PR resolves closed as intended. Preserve local work, switch back to `main` and fast-forward it to the merged revision. Confirm the working tree and report any remaining local changes.
