@@ -11,7 +11,7 @@ import sys
 import uuid
 
 APP = Path("build/Check/UI/Abacus UI Tests.app/Contents")
-STATES = ("first-launch", "dashboard", "editor", "validation", "review")
+STATES = ("first-launch", "dashboard", "history", "editor", "validation", "review")
 IMAGES = [f"{state}-{layout}-{theme}" for state in STATES
           for layout in ("narrow", "wide") for theme in ("light", "dark")]
 
@@ -89,7 +89,7 @@ Check focus, contrast, clipping, signs and cents against the design system.</p>
                          f'<figcaption>{name}</figcaption></figure>')
         page += "</section>"
     (output / "index.html").write_text(page + "</html>")
-    print(f"Generated 20 screenshots. Visual inspection required: {output}/index.html")
+    print(f"Generated {len(IMAGES)} screenshots. Visual inspection required: {output}/index.html")
 
 
 def main():

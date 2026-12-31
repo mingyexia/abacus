@@ -21,6 +21,22 @@ package struct Snapshot: Sendable, Equatable {
     package let worth: Worth
 }
 
+package struct SnapshotTotal: Sendable, Equatable, Identifiable {
+    package var id: Day { day }
+    package let day: Day
+    package let cents: Int64
+
+    package init(day: Day, cents: Int64) {
+        self.day = day
+        self.cents = cents
+    }
+}
+
+package struct DashboardData: Sendable {
+    package let latest: Snapshot?
+    package let history: [SnapshotTotal]
+}
+
 package struct EditorData: Sendable {
     package let accounts: [Account]
     package let lastUpdates: [UUID: Day]
@@ -120,7 +136,10 @@ package actor Store {
         } else {
             header = try Row.fetchOne(db, sql: "SELECT * FROM snapshot ORDER BY day DESC LIMIT 1")
         }
-        guard let header else { return nil }
+        return try header.map { try snapshot(db, header: $0) }
+    }
+
+    private static func snapshot(_ db: Database, header: Row) throws -> Snapshot {
         let date = try Day(header["day"])
         let id = try uuid(header["id"])
         let balances = try Row.fetchAll(db, sql: """
@@ -134,6 +153,20 @@ package actor Store {
 
     package func latest() throws -> Snapshot? {
         try queue.read { try Self.snapshot($0) }
+    }
+
+    package func dashboard() throws -> DashboardData {
+        try queue.read { db in
+            let headers = try Row.fetchAll(db, sql: "SELECT * FROM snapshot ORDER BY day")
+            var latest: Snapshot?
+            var history: [SnapshotTotal] = []
+            for header in headers {
+                let snapshot = try Self.snapshot(db, header: header)
+                history.append(SnapshotTotal(day: snapshot.day, cents: snapshot.worth.cents))
+                latest = snapshot
+            }
+            return DashboardData(latest: latest, history: history)
+        }
     }
 
     package func editor(_ day: Day) throws -> EditorData {
